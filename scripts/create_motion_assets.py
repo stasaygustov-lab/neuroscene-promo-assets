@@ -10,7 +10,7 @@ def smooth(x):
  x=max(0,min(1,x)); return x*x*(3-2*x)
 def centered(d,txt,y,font,fill):
  b=d.textbbox((0,0),txt,font=font); d.text(((W-(b[2]-b[0]))/2,y),txt,font=font,fill=fill)
-chapters=[(1.45,"ДАВНО ХОТЕЛ","СОЗДАТЬ СВОЁ"),(5.45,"НЕЙРОСЦЕНА","ВИДЕО С ПОМОЩЬЮ ИИ"),(12.05,"MINIMAX H3","РЕЗУЛЬТАТЫ ГЕНЕРАЦИИ"),(18.35,"НЕ ПРОСТО ВИДЕО","УДОБНЫЙ ИНСТРУМЕНТ"),(25.55,"РАБОТА ПРОДОЛЖАЕТСЯ","СКОРО ПОКАЖУ РЕЗУЛЬТАТ")]
+chapters=[(1.45,"ДАВНО ХОТЕЛ","СОЗДАТЬ СВОЁ"),(5.45,"НЕЙРОСЦЕНА","ВИДЕО С ПОМОЩЬЮ ИИ"),(12.05,"МОДЕЛЬ MINIMAX H3","РЕЗУЛЬТАТЫ ГЕНЕРАЦИИ"),(18.35,"НЕ ПРОСТО ВИДЕО","УДОБНЫЙ ИНСТРУМЕНТ"),(25.55,"РАБОТА ПРОДОЛЖАЕТСЯ","СКОРО ПОКАЖУ РЕЗУЛЬТАТ")]
 cmd=["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-an","-c:v","qtrle","-pix_fmt","argb","motion_overlay.mov"]
 p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
 for n in range(round(DUR*FPS)):
