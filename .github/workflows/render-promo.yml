@@ -72,3 +72,5 @@ jobs:
           path: NeuroScene_Promo_30s.mp4
           if-no-files-found: error
           retention-days: 7
+
+# Trigger render after workflow installation
