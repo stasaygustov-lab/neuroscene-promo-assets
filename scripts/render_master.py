@@ -7,14 +7,14 @@ XF=0.30
 # matched to the narration about building NeuroScene and AI generation.
 # Total source duration = DUR + (len(base)-1)*XF for exact 35.7s output.
 base=[
-    ("pi-H3-DWD_00006_.mp4",0.2,4.725),
-    ("pi-H3-DWD_00009_.mp4",0.5,4.725),
-    ("pi-H3-DWD_00006_.mp4",5.2,4.725),
-    ("pi-H3-DWD_00009_.mp4",5.1,4.725),
-    ("pi-H3-DWD_00006_.mp4",8.0,4.725),
-    ("pi-H3-DWD_00009_.mp4",9.0,4.725),
-    ("pi-H3-DWD_00006_.mp4",11.0,4.725),
-    ("pi-H3-DWD_00009_.mp4",11.5,4.725),
+    ("pi-H3-DWD_00006_.mp4",0.2,4.4625),
+    ("pi-H3-DWD_00009_.mp4",0.5,4.4625),
+    ("pi-H3-DWD_00006_.mp4",5.2,4.4625),
+    ("pi-H3-DWD_00009_.mp4",5.1,4.4625),
+    ("pi-H3-DWD_00006_.mp4",8.0,4.4625),
+    ("pi-H3-DWD_00009_.mp4",9.0,4.4625),
+    ("pi-H3-DWD_00006_.mp4",11.0,4.4625),
+    ("pi-H3-DWD_00009_.mp4",11.5,4.4625),
 ]
 clips=[(src,seek,duration+(XF if i<len(base)-1 else 0)) for i,(src,seek,duration) in enumerate(base)]
 cmd=["ffmpeg","-y"]
