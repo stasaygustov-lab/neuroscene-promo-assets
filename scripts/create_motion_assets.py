@@ -35,7 +35,8 @@ for n in range(round(DUR*FPS)):
   if 0<=q<2.05:
    alpha=smooth(q/.28)*(1-smooth((q-1.55)/.5) if q>1.55 else 1); A=int(230*alpha); yy=210+int((1-smooth(q/.35))*18)
    d.rounded_rectangle((34,yy-18,W-34,yy+158),radius=22,fill=(5,13,22,int(36*alpha)),outline=(135,225,245,int(48*alpha)),width=2)
-   centered(d,a,yy+18,f_title,(255,255,255,A),max_width=630)\n   if b: centered(d,b,yy+101,f_sub,(165,228,245,int(A*.92)),max_width=620)
+   centered(d,a,yy+18,f_title,(255,255,255,A),max_width=630)
+   if b: centered(d,b,yy+101,f_sub,(165,228,245,int(A*.92)),max_width=620)
    if q<.55:
     sx=int(-150+(W+300)*smooth(q/.55)); d.line((sx,yy+84,sx+110,yy+84),fill=(190,245,255,int(90*alpha)),width=3)
    break
