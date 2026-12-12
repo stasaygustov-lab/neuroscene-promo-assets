@@ -23,9 +23,9 @@ for item in ASSETS:
     if len(data)<100_000 or ("video" not in ctype and not data[:16].startswith(b"\x00\x00\x00")):
         # Some Pexels routes return a landing page; extract the original MP4 URL.
         html=session.get(page,timeout=60).text
-        matches=re.findall(r'https?:\\?/\\?/videos\\.pexels\\.com\\/video-files\\/[^"\\ ]+?\\.mp4[^"\\ ]*',html)
+        matches=re.findall(r'https?:\\\\?/{2}videos[.]pexels[.]com/video-files/[^" ]+?[.]mp4[^" ]*',html)
         if not matches:
-            matches=re.findall(r'https://videos\\.pexels\\.com/video-files/[^" ]+?\\.mp4[^" ]*',html)
+            matches=re.findall(r'https://videos[.]pexels[.]com/video-files/[^" ]+?[.]mp4[^" ]*',html)
         if not matches:
             raise RuntimeError(f"Could not resolve free Pexels MP4 for {item['id']} (download response {ctype}, {len(data)} bytes)")
         direct=matches[0].replace("\\/", "/").replace("&amp;","&")
