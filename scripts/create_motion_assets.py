@@ -19,7 +19,7 @@ def centered(d,txt,y,font,fill,max_width=640):
   size-=2
  b=d.textbbox((0,0),txt,font=font)
  d.text(((W-(b[2]-b[0]))/2,y),txt,font=font,fill=fill)
-chapters=[(1.45,"ДАВНО ХОТЕЛ","СОЗДАТЬ СВОЁ"),(5.45,"НЕЙРОСЦЕНА","ВИДЕО С ПОМОЩЬЮ ИИ"),(12.05,"МОДЕЛЬ MINIMAX H3","РЕЗУЛЬТАТЫ ГЕНЕРАЦИИ"),(18.35,"НЕ ПРОСТО ВИДЕО","УДОБНЫЙ ИНСТРУМЕНТ"),(25.55,"РАБОТА ПРОДОЛЖАЕТСЯ","СКОРО ПОКАЖУ РЕЗУЛЬТАТ")]
+chapters=[(1.35,"ОТ ЗАМЫСЛА К РЕАЛЬНОСТИ",""),(5.30,"НЕЙРОСЦЕНА","ВИДЕО С ПОМОЩЬЮ ИИ"),(12.00,"МОДЕЛЬ MINIMAX H3","РЕЗУЛЬТАТЫ ГЕНЕРАЦИИ"),(18.25,"БОЛЬШЕ, ЧЕМ","ГЕНЕРАЦИЯ")]
 cmd=["ffmpeg","-y","-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-an","-c:v","qtrle","-pix_fmt","argb","motion_overlay.mov"]
 p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
 for n in range(round(DUR*FPS)):
@@ -35,7 +35,7 @@ for n in range(round(DUR*FPS)):
   if 0<=q<2.05:
    alpha=smooth(q/.28)*(1-smooth((q-1.55)/.5) if q>1.55 else 1); A=int(230*alpha); yy=210+int((1-smooth(q/.35))*18)
    d.rounded_rectangle((34,yy-18,W-34,yy+158),radius=22,fill=(5,13,22,int(36*alpha)),outline=(135,225,245,int(48*alpha)),width=2)
-   centered(d,a,yy+18,f_title,(255,255,255,A),max_width=630); centered(d,b,yy+101,f_sub,(165,228,245,int(A*.92)),max_width=620)
+   centered(d,a,yy+18,f_title,(255,255,255,A),max_width=630); if b: centered(d,b,yy+101,f_sub,(165,228,245,int(A*.92)),max_width=620)
    if q<.55:
     sx=int(-150+(W+300)*smooth(q/.55)); d.line((sx,yy+84,sx+110,yy+84),fill=(190,245,255,int(90*alpha)),width=3)
    break
