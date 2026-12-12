@@ -24,12 +24,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
-          python3 -m pip install --break-system-packages faster-whisper 'av==16.1.0' pillow
+          python3 -m pip install --break-system-packages faster-whisper 'av==16.1.0' pillow requests
       - name: Validate source files
         run: |
           for f in "pi-H3-DWD_00006_.mp4" "pi-H3-DWD_00009_.mp4" "12.12.2026 20.10.mp3"; do
             test -s "$f" || { echo "Missing source: $f"; exit 1; }
           done
+      - name: Download curated free stock footage
+        run: python3 scripts/download_stock_assets.py
       - name: Transcribe original voice
         run: |
           python3 scripts/transcribe_voice.py --audio "12.12.2026 20.10.mp3" --ass voice_karaoke.ass --srt voice_transcript.srt --json voice_transcript.json
@@ -56,5 +58,6 @@ jobs:
             neuroscene_music.wav
             neuroscene_sfx.wav
             12.12.2026 20.10.mp3
+            stock_asset_licenses.json
           if-no-files-found: error
           retention-days: 7
