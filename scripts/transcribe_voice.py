@@ -1,7 +1,7 @@
 import argparse
 import json
 import re
-from faster_whisper import WhisperModel
+from faster_whisper import WhisperModel  # CPU int8 transcription
 
 p = argparse.ArgumentParser()
 p.add_argument("--audio", required=True)
