@@ -15,7 +15,7 @@ for i in range(1,len(clips)):
  out=f"x{i}"; f.append(f"[{last}][v{i}]xfade=transition={transitions[i-1]}:duration={xf}:offset={i*(seg-xf):.3f}[{out}]"); last=out
 f.append(f"[{last}][{len(clips)+2}:v]overlay=shortest=1:format=auto,ass=voice_karaoke.ass,format=yuv420p[vout]")
 vi=len(clips); si=vi+1; mi=vi+3
-f.append(f"[{vi}:a]adelay=450|450,highpass=f=75,lowpass=f=12500,acompressor=threshold=-18dB:ratio=2.2:attack=15:release=100,volume=1.0,afade=t=in:st=0:d=.25,afade=t=out:st=29.7:d=.7[voice]")
+f.append(f"[{vi}:a]highpass=f=75,lowpass=f=12500,acompressor=threshold=-18dB:ratio=2.2:attack=15:release=100,volume=1.0,afade=t=in:st=0:d=0.25,afade=t=out:st=29.7:d=.7[voice]")
 f.append(f"[{si}:a]volume=0.16,aresample=48000[sfx]")
 f.append(f"[{mi}:a]volume=0.60,afade=t=in:st=0:d=1.8,afade=t=out:st=33.9:d=1.8[music]")
 f.append("[voice][sfx][music]amix=inputs=3:duration=longest:dropout_transition=0,alimiter=limit=0.92,afade=t=out:st=35.0:d=.7[aout]")
