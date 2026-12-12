@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/render-promo.yml'
+      - 'scripts/transcribe_voice.py'
       - 'pi-H3-DWD_00006_.mp4'
       - 'pi-H3-DWD_00009_.mp4'
       - '12.12.2026 20.10.mp3'
@@ -15,62 +16,91 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout source media
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Install FFmpeg
+      - name: Install free rendering tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-liberation python3-pip
+          python3 -m pip install --break-system-packages faster-whisper
 
-      - name: Inspect source media
+      - name: Validate source media
         run: |
           for f in "pi-H3-DWD_00006_.mp4" "pi-H3-DWD_00009_.mp4" "12.12.2026 20.10.mp3"; do
             test -s "$f" || { echo "Missing or empty source: $f"; exit 1; }
             ls -lh "$f"
           done
-          ffprobe -v error -show_entries format=duration -of default=nw=1 "pi-H3-DWD_00006_.mp4"
-          ffprobe -v error -show_entries format=duration -of default=nw=1 "pi-H3-DWD_00009_.mp4"
+          ffprobe -v error -show_entries format=duration -of default=nw=1 "12.12.2026 20.10.mp3"
 
-      - name: Render 30-second 1080p promo
+      - name: Transcribe voice and create timed subtitles
         run: |
-          FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
-          BOLD=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          python3 scripts/transcribe_voice.py \
+            --audio "12.12.2026 20.10.mp3" \
+            --ass voice_karaoke.ass \
+            --srt voice_transcript.srt \
+            --json voice_transcript.json
+          cat voice_transcript.srt
+
+      - name: Render cinematic 30-second motion-graphics promo
+        run: |
+          FONT=/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf
+          BOLD=/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf
           ffmpeg -y \
             -stream_loop -1 -i "pi-H3-DWD_00006_.mp4" \
             -stream_loop -1 -i "pi-H3-DWD_00009_.mp4" \
+            -stream_loop -1 -i "pi-H3-DWD_00006_.mp4" \
+            -stream_loop -1 -i "pi-H3-DWD_00009_.mp4" \
+            -stream_loop -1 -i "pi-H3-DWD_00006_.mp4" \
             -i "12.12.2026 20.10.mp3" \
             -filter_complex "
-              [0:v]trim=duration=15,setpts=PTS-STARTPTS,scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps=30,eq=contrast=1.08:saturation=1.12:brightness=-0.015,format=yuv420p[v0];
-              [1:v]trim=duration=16.2,setpts=PTS-STARTPTS,scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps=30,eq=contrast=1.08:saturation=1.12:brightness=-0.015,format=yuv420p[v1];
-              [v0][v1]xfade=transition=fadeblack:duration=1.2:offset=13.8,format=yuv420p[base];
-              [base]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.22:t=fill:enable='between(t,0,30)'[shade];
-              [shade]drawbox=x=0:y=0:w=iw:h=5:color=0x57E6FF@0.95:t=fill,
-                drawbox=x=0:y=ih-5:w=iw:h=5:color=0x57E6FF@0.65:t=fill,
-                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=34: x=110:y=95:shadowcolor=black@0.8:shadowx=2:shadowy=2:alpha='if(lt(t,1.0),0,if(lt(t,2.0),(t-1.0),if(lt(t,27),1,if(lt(t,28),(28-t),0))))',
-                drawtext=fontfile='$FONT':text='INTELLIGENCE IN MOTION':fontcolor=0xBDEEFF:fontsize=22: x=114:y=145:shadowcolor=black@0.8:shadowx=2:shadowy=2:alpha='if(between(t,1.2,7.8),1,0)',
-                drawtext=fontfile='$BOLD':text='SEE BEYOND THE FRAME':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=h*0.72:shadowcolor=black@0.9:shadowx=3:shadowy=3:alpha='if(between(t,3,8.5),min(1,(t-3)*2),0)',
-                drawtext=fontfile='$BOLD':text='CREATE WHAT COMES NEXT':fontcolor=white:fontsize=58:x=(w-text_w)/2:y=h*0.72:shadowcolor=black@0.9:shadowx=3:shadowy=3:alpha='if(between(t,16,22),min(1,(t-16)*2),0)',
-                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=88:x=(w-text_w)/2:y=(h-text_h)/2-25:shadowcolor=0x57E6FF@0.9:shadowx=0:shadowy=0:borderw=2:bordercolor=0x57E6FF@0.45:alpha='if(between(t,25,30),min(1,(t-25)*2),0)',
-                drawtext=fontfile='$FONT':text='THE FUTURE IS A CREATIVE PROCESS':fontcolor=0xD6F7FF:fontsize=24:x=(w-text_w)/2:y=(h-text_h)/2+90:alpha='if(between(t,25.5,30),min(1,(t-25.5)*2),0)',
-                drawbox=x=80:y=80:w=1760:h=920:color=white@0.16:t=2:enable='between(t,0.2,29.8)',
+              [0:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2+18*sin(t*0.42)':y='(in_h-out_h)/2+10*cos(t*0.31)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v0];
+              [1:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2-18*sin(t*0.38)':y='(in_h-out_h)/2+12*sin(t*0.29)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v1];
+              [2:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2+16*sin(t*0.35)':y='(in_h-out_h)/2-12*cos(t*0.32)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v2];
+              [3:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2-16*sin(t*0.41)':y='(in_h-out_h)/2+10*cos(t*0.34)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v3];
+              [4:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2+20*sin(t*0.37)':y='(in_h-out_h)/2-10*sin(t*0.28)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v4];
+              [v0][v1]xfade=transition=wipeleft:duration=0.6:offset=5.88[x1];
+              [x1][v2]xfade=transition=fade:duration=0.6:offset=11.76[x2];
+              [x2][v3]xfade=transition=slideright:duration=0.6:offset=17.64[x3];
+              [x3][v4]xfade=transition=fadeblack:duration=0.6:offset=23.52,format=yuv420p[base];
+              [base]drawgrid=width=180:height=180:thickness=1:color=0x55DFFF@0.075,
+                drawbox=x=0:y='mod(t*260,ih)':w=iw:h=3:color=0x57E6FF@0.38:t=fill,
+                drawbox=x=0:y=0:w=iw:h=150:color=black@0.30:t=fill,
+                drawbox=x=0:y=ih-175:w=iw:h=175:color=black@0.28:t=fill,
+                drawbox=x=0:y=0:w='iw*t/30':h=7:color=0x57E6FF@0.95:t=fill,
+                drawbox=x=72:y=72:w=170:h=3:color=0x57E6FF@0.95:t=fill,
+                drawbox=x=72:y=72:w=3:h=105:color=0x57E6FF@0.95:t=fill,
+                drawbox=x=iw-242:y=72:w=170:h=3:color=0x57E6FF@0.95:t=fill,
+                drawbox=x=iw-75:y=72:w=3:h=105:color=0x57E6FF@0.95:t=fill,
+                drawbox=x=72:y=ih-75:w=170:h=3:color=0x57E6FF@0.65:t=fill,
+                drawbox=x=72:y=ih-177:w=3:h=105:color=0x57E6FF@0.65:t=fill,
+                drawbox=x=iw-242:y=ih-75:w=170:h=3:color=0x57E6FF@0.65:t=fill,
+                drawbox=x=iw-75:y=ih-177:w=3:h=105:color=0x57E6FF@0.65:t=fill,
+                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=34:x=105:y=98:shadowcolor=black@0.9:shadowx=2:shadowy=2,
+                drawtext=fontfile='$FONT':text='CREATIVE INTELLIGENCE / VISUAL SYSTEMS':fontcolor=0xA8EFFF:fontsize=17:x=108:y=145:shadowcolor=black@0.8:shadowx=1:shadowy=1,
+                drawtext=fontfile='$FONT':text='LIVE VISUAL FEED':fontcolor=0xD5F9FF:fontsize=17:x=w-text_w-110:y=105,
+                drawtext=fontfile='$FONT':text='%{pts\\:hms}':fontcolor=0xA8EFFF:fontsize=18:x=w-text_w-110:y=140,
+                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=86:x=(w-text_w)/2:y=h-265:shadowcolor=0x57E6FF@0.9:shadowx=0:shadowy=0:borderw=2:bordercolor=0x57E6FF@0.55:alpha='if(lt(t,1),t,if(lt(t,27),1,if(lt(t,28),28-t,0)))',
+                ass=voice_karaoke.ass,
                 format=yuv420p[vout];
-              [2:a]atrim=duration=30,asetpts=PTS-STARTPTS,volume=0.88,afade=t=in:st=0:d=1.2,afade=t=out:st=27:d=3, aresample=48000[aout]
+              [5:a]atrim=duration=30,asetpts=PTS-STARTPTS,volume=1.0,afade=t=in:st=0:d=0.18,afade=t=out:st=29.2:d=0.8,aresample=48000[aout]
             " \
             -map "[vout]" -map "[aout]" -t 30 \
             -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
             -c:a aac -b:a 256k -movflags +faststart "NeuroScene_Promo_30s.mp4"
+          ffprobe -v error -show_entries format=duration -of default=nw=1 "NeuroScene_Promo_30s.mp4"
 
-      - name: Upload finished video
+      - name: Upload video and voice transcript
         uses: actions/upload-artifact@v4
         with:
           name: NeuroScene-Promo-30s
-          path: NeuroScene_Promo_30s.mp4
+          path: |
+            NeuroScene_Promo_30s.mp4
+            voice_transcript.srt
+            voice_transcript.json
           if-no-files-found: error
           retention-days: 7
-
-# Trigger render after workflow installation
