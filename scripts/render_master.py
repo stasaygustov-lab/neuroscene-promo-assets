@@ -36,12 +36,12 @@ for i in range(1,len(clips)):
 filt.append(f"[{len(clips)+2}:v]scale=1080:1920[overlay_full]")
 filt.append(f"[{last}][overlay_full]overlay=shortest=1:format=auto,ass=voice_karaoke.ass,format=yuv420p[vout]")
 vi=len(clips); si=vi+1; mi=vi+3
-filt.append(f"[{vi}:a]highpass=f=75,lowpass=f=12500,acompressor=threshold=-18dB:ratio=2.2:attack=15:release=100,volume=1.0,afade=t=in:st=0:d=0.25,afade=t=out:st=30.0:d=0.19[voice]")
-filt.append(f"[{si}:a]volume=0.16,aresample=48000[sfx]")
-filt.append(f"[{mi}:a]volume=0.90,afade=t=in:st=0:d=1.8,afade=t=out:st=33.9:d=1.8[music]")
-filt.append("[voice][sfx][music]amix=inputs=3:duration=longest:dropout_transition=0,alimiter=limit=0.92,afade=t=out:st=35.0:d=0.7[aout]")
+filt.append(f"[{vi}:a]highpass=f=75,lowpass=f=12500,acompressor=threshold=-18dB:ratio=2.2:attack=15:release=100,loudnorm=I=-16:TP=-1.5:LRA=7,afade=t=in:st=0:d=0.25,afade=t=out:st=30.0:d=0.19[voice]")
+filt.append(f"[{mi}:a]volume=2.5,aresample=48000,afade=t=in:st=0:d=1.8,afade=t=out:st=33.9:d=1.8[music_pre]")
+filt.append("[music_pre][voice]sidechaincompress=threshold=0.03:ratio=3.5:attack=25:release=420[ducked_music]")
+filt.append("[voice][ducked_music]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0,alimiter=limit=0.92,afade=t=out:st=35.0:d=0.7[aout]")
 cmd += ["-filter_complex",";".join(filt),"-map","[vout]","-map","[aout]","-t",str(DUR),"-c:v","libx264","-preset","medium","-crf","18","-pix_fmt","yuv420p","-c:a","aac","-b:a","256k","-movflags","+faststart","NeuroScene_Promo_Vertical_9x16.mp4"]
-print("Rendering the director-led timeline with supplied AI clips and contextual Pexels bridges.")
+print("Rendering supplied AI clips with clean typography, restrained fades and audible ducked music.")
 subprocess.run(cmd,check=True)
 probe=subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=width,height,r_frame_rate","-show_entries","format=duration","-of","json","NeuroScene_Promo_Vertical_9x16.mp4"],text=True)
 print(probe)
