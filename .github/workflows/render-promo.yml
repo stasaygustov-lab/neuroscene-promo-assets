@@ -1,113 +1,60 @@
-name: Render NeuroScene cinematic AI promo
-
+name: Render NeuroScene final vertical promo
 on:
   push:
     paths:
       - '.github/workflows/render-promo.yml'
-      - 'scripts/transcribe_voice.py'
-      - 'scripts/create_sfx.py'
-      - 'scripts/create_motion_assets.py'
+      - 'scripts/**'
+      - 'docs/NEUROSCENE_DIRECTORIAL_SCRIPT_V2.md'
       - 'pi-H3-DWD_00006_.mp4'
       - 'pi-H3-DWD_00009_.mp4'
       - '12.12.2026 20.10.mp3'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - name: Checkout source media
+      - name: Checkout original source media
         uses: actions/checkout@v4
         with:
           lfs: true
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: Install free rendering tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-liberation
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
           python3 -m pip install --break-system-packages faster-whisper 'av==16.1.0' pillow
-
-      - name: Validate source media
+      - name: Validate source files
         run: |
           for f in "pi-H3-DWD_00006_.mp4" "pi-H3-DWD_00009_.mp4" "12.12.2026 20.10.mp3"; do
-            test -s "$f" || { echo "Missing or empty source: $f"; exit 1; }
-            ls -lh "$f"
+            test -s "$f" || { echo "Missing source: $f"; exit 1; }
           done
-
       - name: Transcribe original voice
         run: |
-          python3 scripts/transcribe_voice.py \
-            --audio "12.12.2026 20.10.mp3" \
-            --ass voice_karaoke.ass \
-            --srt voice_transcript.srt \
-            --json voice_transcript.json
-
-      - name: Create original sound design and atmospheric music
+          python3 scripts/transcribe_voice.py --audio "12.12.2026 20.10.mp3" --ass voice_karaoke.ass --srt voice_transcript.srt --json voice_transcript.json
+      - name: Generate original music, restrained sound design and motion graphics
         run: |
           python3 scripts/create_sfx.py
           python3 scripts/create_music.py
-
-      - name: Create original cinematic motion assets
-        run: python3 scripts/create_motion_assets.py
-
-      - name: Render vertical cinematic composition
+          python3 scripts/create_motion_assets.py
+      - name: Render the complete master once
+        run: python3 scripts/render_master.py
+      - name: Validate master
         run: |
-          FONT=/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf
-          BOLD=/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf
-          ffmpeg -y \
-            -stream_loop -1 -i "pi-H3-DWD_00006_.mp4" \
-            -stream_loop -1 -i "pi-H3-DWD_00009_.mp4" \
-            -stream_loop -1 -i "pi-H3-DWD_00006_.mp4" \
-            -stream_loop -1 -i "pi-H3-DWD_00009_.mp4" \
-            -stream_loop -1 -i "pi-H3-DWD_00006_.mp4" \
-            -i "12.12.2026 20.10.mp3" \
-            -i "neuroscene_sfx.wav" \
-            -i "motion_overlay.mov" \
-            -i "neuroscene_music.wav" \
-            -filter_complex "
-              [0:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,eq=contrast=1.10:saturation=1.12:brightness=-0.025,format=yuv420p,settb=AVTB[v0];
-              [1:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,eq=contrast=1.10:saturation=1.12:brightness=-0.025,format=yuv420p,settb=AVTB[v1];
-              [2:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,eq=contrast=1.10:saturation=1.12:brightness=-0.025,format=yuv420p,settb=AVTB[v2];
-              [3:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,eq=contrast=1.10:saturation=1.12:brightness=-0.025,format=yuv420p,settb=AVTB[v3];
-              [4:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,eq=contrast=1.10:saturation=1.12:brightness=-0.025,format=yuv420p,settb=AVTB[v4];
-              [v0][v1]xfade=transition=fade:duration=0.55:offset=6.95[x1];
-              [x1][v2]xfade=transition=smoothleft:duration=0.60:offset=13.85[x2];
-              [x2][v3]xfade=transition=fadeblack:duration=0.55:offset=20.80[x3];
-              [x3][v4]xfade=transition=fade:duration=0.60:offset=27.75,format=yuv420p[base];
-              [7:v]format=rgba,scale=1080:1920,setpts=PTS-STARTPTS[design];
-              [base][design]overlay=shortest=1:format=auto[composed];
-              [composed]ass=voice_karaoke.ass,format=yuv420p[vout];
-              [5:a]adelay=450|450,volume=1.0,afade=t=in:st=0:d=0.3,afade=t=out:st=29.7:d=0.8,aresample=48000[voice];
-              [6:a]volume=0.42,aresample=48000[sfx];
-              [8:a]volume=0.22,aresample=48000,afade=t=in:st=0:d=1.5,afade=t=out:st=33.8:d=1.7[music];
-              [voice][sfx][music]amix=inputs=3:duration=longest:dropout_transition=0,alimiter=limit=0.92,afade=t=out:st=35.0:d=0.7[aout]
-            " \
-            -map "[vout]" -map "[aout]" -t 35.7 \
-            -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
-            -c:a aac -b:a 256k -movflags +faststart "NeuroScene_Promo_Vertical_9x16.mp4"
-          ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of default=nw=1 "NeuroScene_Promo_Vertical_9x16.mp4"
-
-      - name: Upload final MP4 and source assets
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json "NeuroScene_Promo_Vertical_9x16.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 NeuroScene_Promo_Vertical_9x16.mp4)" = "1080"
+      - name: Upload final video and production assets
         uses: actions/upload-artifact@v4
         with:
-          name: NeuroScene-Promo-Vertical-9x16
+          name: NeuroScene-Promo-Final-Master
           path: |
             NeuroScene_Promo_Vertical_9x16.mp4
-            motion_overlay.mov
             voice_transcript.srt
             voice_transcript.json
-            voice_karaoke.ass
-            neuroscene_sfx.wav
+            motion_overlay.mov
             neuroscene_music.wav
+            neuroscene_sfx.wav
             12.12.2026 20.10.mp3
           if-no-files-found: error
           retention-days: 7
