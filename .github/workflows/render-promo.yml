@@ -1,10 +1,11 @@
-name: Render NeuroScene promo
+name: Render NeuroScene vertical motion-design promo
 
 on:
   push:
     paths:
       - '.github/workflows/render-promo.yml'
       - 'scripts/transcribe_voice.py'
+      - 'scripts/create_sfx.py'
       - 'pi-H3-DWD_00006_.mp4'
       - 'pi-H3-DWD_00009_.mp4'
       - '12.12.2026 20.10.mp3'
@@ -42,7 +43,7 @@ jobs:
           done
           ffprobe -v error -show_entries format=duration -of default=nw=1 "12.12.2026 20.10.mp3"
 
-      - name: Transcribe voice and create timed subtitles
+      - name: Transcribe voice and create vertical karaoke subtitles
         run: |
           python3 scripts/transcribe_voice.py \
             --audio "12.12.2026 20.10.mp3" \
@@ -51,7 +52,10 @@ jobs:
             --json voice_transcript.json
           cat voice_transcript.srt
 
-      - name: Render cinematic 30-second motion-graphics promo
+      - name: Create original synchronized sound effects
+        run: python3 scripts/create_sfx.py
+
+      - name: Render 9:16 premium motion-design promo
         run: |
           FONT=/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf
           BOLD=/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf
@@ -62,50 +66,66 @@ jobs:
             -stream_loop -1 -i "pi-H3-DWD_00009_.mp4" \
             -stream_loop -1 -i "pi-H3-DWD_00006_.mp4" \
             -i "12.12.2026 20.10.mp3" \
+            -i "neuroscene_sfx.wav" \
             -filter_complex "
-              [0:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2+18*sin(t*0.42)':y='(in_h-out_h)/2+10*cos(t*0.31)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v0];
-              [1:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2-18*sin(t*0.38)':y='(in_h-out_h)/2+12*sin(t*0.29)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v1];
-              [2:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2+16*sin(t*0.35)':y='(in_h-out_h)/2-12*cos(t*0.32)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v2];
-              [3:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2-16*sin(t*0.41)':y='(in_h-out_h)/2+10*cos(t*0.34)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v3];
-              [4:v]trim=duration=6.48,setpts=PTS-STARTPTS,scale=2048:1152:force_original_aspect_ratio=increase,crop=1920:1080:x='(in_w-out_w)/2+20*sin(t*0.37)':y='(in_h-out_h)/2-10*sin(t*0.28)',fps=30,setsar=1,eq=contrast=1.12:saturation=1.18:brightness=-0.025,format=yuv420p,settb=AVTB[v4];
-              [v0][v1]xfade=transition=wipeleft:duration=0.6:offset=5.88[x1];
-              [x1][v2]xfade=transition=fade:duration=0.6:offset=11.76[x2];
-              [x2][v3]xfade=transition=slideright:duration=0.6:offset=17.64[x3];
-              [x3][v4]xfade=transition=fadeblack:duration=0.6:offset=23.52,format=yuv420p[base];
-              [base]drawgrid=width=180:height=180:thickness=1:color=0x55DFFF@0.075,
-                drawbox=x=0:y='mod(t*260,ih)':w=iw:h=3:color=0x57E6FF@0.38:t=fill,
-                drawbox=x=0:y=0:w=iw:h=150:color=black@0.30:t=fill,
-                drawbox=x=0:y=ih-175:w=iw:h=175:color=black@0.28:t=fill,
-                drawbox=x=0:y=0:w='iw*t/30':h=7:color=0x57E6FF@0.95:t=fill,
-                drawbox=x=72:y=72:w=170:h=3:color=0x57E6FF@0.95:t=fill,
-                drawbox=x=72:y=72:w=3:h=105:color=0x57E6FF@0.95:t=fill,
-                drawbox=x=iw-242:y=72:w=170:h=3:color=0x57E6FF@0.95:t=fill,
-                drawbox=x=iw-75:y=72:w=3:h=105:color=0x57E6FF@0.95:t=fill,
-                drawbox=x=72:y=ih-75:w=170:h=3:color=0x57E6FF@0.65:t=fill,
-                drawbox=x=72:y=ih-177:w=3:h=105:color=0x57E6FF@0.65:t=fill,
-                drawbox=x=iw-242:y=ih-75:w=170:h=3:color=0x57E6FF@0.65:t=fill,
-                drawbox=x=iw-75:y=ih-177:w=3:h=105:color=0x57E6FF@0.65:t=fill,
-                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=34:x=105:y=98:shadowcolor=black@0.9:shadowx=2:shadowy=2,
-                drawtext=fontfile='$FONT':text='CREATIVE INTELLIGENCE / VISUAL SYSTEMS':fontcolor=0xA8EFFF:fontsize=17:x=108:y=145:shadowcolor=black@0.8:shadowx=1:shadowy=1,
-                drawtext=fontfile='$FONT':text='LIVE VISUAL FEED':fontcolor=0xD5F9FF:fontsize=17:x=w-text_w-110:y=105,
-                drawtext=fontfile='$FONT':text='%{pts\\:hms}':fontcolor=0xA8EFFF:fontsize=18:x=w-text_w-110:y=140,
-                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=86:x=(w-text_w)/2:y=h-265:shadowcolor=0x57E6FF@0.9:shadowx=0:shadowy=0:borderw=2:bordercolor=0x57E6FF@0.55:alpha='if(lt(t,1),t,if(lt(t,27),1,if(lt(t,28),28-t,0)))',
+              [0:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x='(in_w-out_w)/2+10*sin(t*0.55)':y='(in_h-out_h)/2+22*cos(t*0.32)',fps=30,setsar=1,eq=contrast=1.13:saturation=1.2:brightness=-0.035,format=yuv420p,settb=AVTB[v0];
+              [1:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x='(in_w-out_w)/2-12*sin(t*0.48)':y='(in_h-out_h)/2+24*sin(t*0.34)',fps=30,setsar=1,eq=contrast=1.13:saturation=1.2:brightness=-0.035,format=yuv420p,settb=AVTB[v1];
+              [2:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x='(in_w-out_w)/2+14*sin(t*0.42)':y='(in_h-out_h)/2-20*cos(t*0.37)',fps=30,setsar=1,eq=contrast=1.13:saturation=1.2:brightness=-0.035,format=yuv420p,settb=AVTB[v2];
+              [3:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x='(in_w-out_w)/2-10*sin(t*0.51)':y='(in_h-out_h)/2+18*cos(t*0.29)',fps=30,setsar=1,eq=contrast=1.13:saturation=1.2:brightness=-0.035,format=yuv420p,settb=AVTB[v3];
+              [4:v]trim=duration=7.5,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x='(in_w-out_w)/2+12*sin(t*0.46)':y='(in_h-out_h)/2-22*sin(t*0.31)',fps=30,setsar=1,eq=contrast=1.13:saturation=1.2:brightness=-0.035,format=yuv420p,settb=AVTB[v4];
+              [v0][v1]xfade=transition=wipeleft:duration=0.45:offset=7.05[x1];
+              [x1][v2]xfade=transition=circleopen:duration=0.55:offset=14.0[x2];
+              [x2][v3]xfade=transition=slideright:duration=0.45:offset=20.95[x3];
+              [x3][v4]xfade=transition=pixelize:duration=0.55:offset=27.9,format=yuv420p[base];
+              [base]
+                drawgrid=width=120:height=120:thickness=1:color=0x5DE7FF@0.07,
+                drawbox=x=0:y='mod(t*520,ih)':w=iw:h=2:color=0x5DE7FF@0.32:t=fill,
+                drawbox=x=0:y=0:w=iw:h=5:color=0x5DE7FF@0.92:t=fill,
+                drawbox=x=56:y=72:w=4:h=110:color=0x5DE7FF@0.95:t=fill,
+                drawbox=x=56:y=72:w=185:h=4:color=0x5DE7FF@0.95:t=fill,
+                drawbox=x=iw-60:y=72:w=4:h=110:color=0x5DE7FF@0.8:t=fill,
+                drawbox=x=iw-240:y=72:w=184:h=4:color=0x5DE7FF@0.8:t=fill,
+                drawbox=x=56:y=ih-250:w=iw-112:h=1:color=white@0.3:t=fill,
+                drawbox=x=56:y=ih-250:w='(iw-112)*min(t/35.7,1)':h=4:color=0x5DE7FF@0.95:t=fill,
+                drawbox=x=56:y=250:w=iw-112:h=150:color=black@0.22:t=fill,
+                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=34:x=82:y=112:shadowcolor=black@0.8:shadowx=1:shadowy=2,
+                drawtext=fontfile='$FONT':text='AI CREATIVE STUDIO':fontcolor=0xA8F2FF:fontsize=18:x=84:y=158,
+                drawtext=fontfile='$FONT':text='01  /  IMAGINE':fontcolor=0x7DEBFF:fontsize=24:x=84:y=285:enable='between(t,0,6.9)',
+                drawtext=fontfile='$BOLD':text='IDEAS INTO':fontcolor=white:fontsize=76:x=80:y=330:shadowcolor=black@0.7:shadowx=2:shadowy=3:enable='between(t,0,6.9)',
+                drawtext=fontfile='$BOLD':text='VISUALS':fontcolor=white:fontsize=92:x=80:y=420:borderw=2:bordercolor=0x5DE7FF@0.42:enable='between(t,0,6.9)',
+                drawtext=fontfile='$FONT':text='02  /  CREATE':fontcolor=0x7DEBFF:fontsize=24:x=84:y=285:enable='between(t,7.05,13.9)',
+                drawtext=fontfile='$BOLD':text='CREATE WITH':fontcolor=white:fontsize=72:x=80:y=340:shadowcolor=black@0.7:shadowx=2:shadowy=3:enable='between(t,7.05,13.9)',
+                drawtext=fontfile='$BOLD':text='AI':fontcolor=0x7DEBFF:fontsize=120:x=80:y=430:enable='between(t,7.05,13.9)',
+                drawtext=fontfile='$FONT':text='03  /  EXPLORE':fontcolor=0x7DEBFF:fontsize=24:x=84:y=285:enable='between(t,14,20.9)',
+                drawtext=fontfile='$BOLD':text='EXPLORE NEW':fontcolor=white:fontsize=72:x=80:y=340:shadowcolor=black@0.7:shadowx=2:shadowy=3:enable='between(t,14,20.9)',
+                drawtext=fontfile='$BOLD':text='DIRECTIONS':fontcolor=white:fontsize=76:x=80:y=430:borderw=2:bordercolor=0x5DE7FF@0.42:enable='between(t,14,20.9)',
+                drawtext=fontfile='$FONT':text='04  /  YOUR SPACE':fontcolor=0x7DEBFF:fontsize=24:x=84:y=285:enable='between(t,20.95,27.8)',
+                drawtext=fontfile='$BOLD':text='MAKE ROOM':fontcolor=white:fontsize=76:x=80:y=340:shadowcolor=black@0.7:shadowx=2:shadowy=3:enable='between(t,20.95,27.8)',
+                drawtext=fontfile='$BOLD':text='FOR THE NEW':fontcolor=white:fontsize=76:x=80:y=430:borderw=2:bordercolor=0x5DE7FF@0.42:enable='between(t,20.95,27.8)',
+                drawtext=fontfile='$FONT':text='05  /  START CREATING':fontcolor=0x7DEBFF:fontsize=24:x=84:y=285:enable='between(t,27.9,35.7)',
+                drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=78:x=80:y=355:borderw=2:bordercolor=0x5DE7FF@0.55:enable='between(t,27.9,35.7)',
+                drawtext=fontfile='$FONT':text='YOUR IDEAS. YOUR VISUAL WORLD.':fontcolor=0xC8F8FF:fontsize=24:x=84:y=470:enable='between(t,27.9,35.7)',
+                drawtext=fontfile='$BOLD':text='CREATE  /  EXPLORE  /  REPEAT':fontcolor=white:fontsize=23:x=84:y=ih-190:enable='between(t,31,35.7)',
                 ass=voice_karaoke.ass,
                 format=yuv420p[vout];
-              [5:a]atrim=duration=30,asetpts=PTS-STARTPTS,volume=1.0,afade=t=in:st=0:d=0.18,afade=t=out:st=29.2:d=0.8,aresample=48000[aout]
+              [5:a]adelay=450|450,volume=1.0,afade=t=in:st=0:d=0.2,afade=t=out:st=29.7:d=0.7,aresample=48000[voice];
+              [6:a]volume=0.78,aresample=48000[sfx];
+              [voice][sfx]amix=inputs=2:duration=longest:dropout_transition=0,alimiter=limit=0.95,afade=t=out:st=35.0:d=0.7[aout]
             " \
-            -map "[vout]" -map "[aout]" -t 30 \
+            -map "[vout]" -map "[aout]" -t 35.7 \
             -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
-            -c:a aac -b:a 256k -movflags +faststart "NeuroScene_Promo_30s.mp4"
-          ffprobe -v error -show_entries format=duration -of default=nw=1 "NeuroScene_Promo_30s.mp4"
+            -c:a aac -b:a 256k -movflags +faststart "NeuroScene_Promo_Vertical_9x16.mp4"
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of default=nw=1 "NeuroScene_Promo_Vertical_9x16.mp4"
 
-      - name: Upload video and voice transcript
+      - name: Upload vertical promo and project materials
         uses: actions/upload-artifact@v4
         with:
-          name: NeuroScene-Promo-30s
+          name: NeuroScene-Promo-Vertical-9x16
           path: |
-            NeuroScene_Promo_30s.mp4
+            NeuroScene_Promo_Vertical_9x16.mp4
             voice_transcript.srt
             voice_transcript.json
+            voice_karaoke.ass
+            neuroscene_sfx.wav
           if-no-files-found: error
           retention-days: 7
