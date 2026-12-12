@@ -23,7 +23,7 @@ def centered(draw,txt,y,font,fill,max_width=650):
             break
         size-=2
     bounds=draw.textbbox((0,0),txt,font=font)
-    draw.text(((W-(bounds[2]-bounds[0])/2),y),txt,font=font,fill=fill)
+    draw.text((((W-(bounds[2]-bounds[0]))/2),y),txt,font=font,fill=fill)
 
 chapters=[
     (1.35,"ОТ ЗАМЫСЛА К РЕАЛЬНОСТИ",""),
