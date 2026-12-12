@@ -1,15 +1,15 @@
 import subprocess
 
 DUR=35.7
-# Scene order follows the narration: idea -> development -> Minimax results -> useful tool -> continuing work -> brand reveal.
+# Cuts are mapped to the narration. The AI generations remain the focus during the Minimax section.
 clips=[
-    ("pi-H3-DWD_00006_.mp4",0.2,5.10),
-    ("stock_digital_tunnel.mp4",0.0,6.66),
-    ("pi-H3-DWD_00006_.mp4",7.2,3.14),
-    ("pi-H3-DWD_00009_.mp4",1.0,3.14),
-    ("stock_glass_refraction.mp4",0.0,6.40),
-    ("stock_particles.mp4",0.0,5.75),
-    ("stock_light_beams.mp4",0.0,8.21),
+    ("pi-H3-DWD_00006_.mp4",0.2,5.30),
+    ("stock_glass_refraction.mp4",0.0,7.13),
+    ("pi-H3-DWD_00006_.mp4",7.2,3.60),
+    ("pi-H3-DWD_00009_.mp4",1.0,3.60),
+    ("stock_light_beams.mp4",0.0,7.23),
+    ("stock_particles.mp4",0.0,6.50),
+    ("stock_light_beams.mp4",2.0,5.04),
 ]
 xf=0.45
 cmd=["ffmpeg","-y"]
@@ -35,7 +35,7 @@ filt.append(f"[{si}:a]volume=0.16,aresample=48000[sfx]")
 filt.append(f"[{mi}:a]volume=0.60,afade=t=in:st=0:d=1.8,afade=t=out:st=33.9:d=1.8[music]")
 filt.append("[voice][sfx][music]amix=inputs=3:duration=longest:dropout_transition=0,alimiter=limit=0.92,afade=t=out:st=35.0:d=0.7[aout]")
 cmd += ["-filter_complex",";".join(filt),"-map","[vout]","-map","[aout]","-t",str(DUR),"-c:v","libx264","-preset","medium","-crf","18","-pix_fmt","yuv420p","-c:a","aac","-b:a","256k","-movflags","+faststart","NeuroScene_Promo_Vertical_9x16.mp4"]
-print("Rendering narration-aligned master with curated free stock footage and original AI footage")
+print("Rendering narration-aligned master with restrained stock inserts and priority on original AI footage")
 subprocess.run(cmd,check=True)
 probe=subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=width,height,r_frame_rate","-show_entries","format=duration","-of","json","NeuroScene_Promo_Vertical_9x16.mp4"],text=True)
 print(probe)
