@@ -44,8 +44,7 @@ for n in range(round(DUR*FPS)):
   cx,cy=W//2,570
   for rad,al in ((205,18),(174,25),(145,35)):
    d.ellipse((cx-rad,cy-rad,cx+rad,cy+rad),outline=(93,205,238,int(al*z)),width=2)
-  centered(d,"НЕЙРОСЦЕНА",700,f_brand,(255,255,255,A)); centered(d,"ТВОИ ИДЕИ. ТВОЙ МИР.",808,f_tag,(155,224,242,A))
-  d.line((170,885,550,885),fill=(112,220,245,int(100*z)),width=2)
+  centered(d,"НЕЙРОСЦЕНА",700,f_brand,(255,255,255,A))
  p.stdin.write(im.tobytes())
 p.stdin.close()
 if p.wait(): raise SystemExit("motion overlay render failed")
