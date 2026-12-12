@@ -105,7 +105,7 @@ jobs:
                 drawtext=fontfile='$FONT':text='05  /  START CREATING':fontcolor=0x7DEBFF:fontsize=24:x=84:y=285:enable='between(t,27.9,35.7)',
                 drawtext=fontfile='$BOLD':text='NEUROSCENE':fontcolor=white:fontsize=78:x=80:y=355:borderw=2:bordercolor=0x5DE7FF@0.55:enable='between(t,27.9,35.7)',
                 drawtext=fontfile='$FONT':text='YOUR IDEAS. YOUR VISUAL WORLD.':fontcolor=0xC8F8FF:fontsize=24:x=84:y=470:enable='between(t,27.9,35.7)',
-                drawtext=fontfile='$BOLD':text='CREATE  /  EXPLORE  /  REPEAT':fontcolor=white:fontsize=23:x=84:y=ih-190:enable='between(t,31,35.7)',
+                drawtext=fontfile='$BOLD':text='CREATE  /  EXPLORE  /  REPEAT':fontcolor=white:fontsize=23:x=84:y=h-190:enable='between(t,31,35.7)',
                 ass=voice_karaoke.ass,
                 format=yuv420p[vout];
               [5:a]adelay=450|450,volume=1.0,afade=t=in:st=0:d=0.2,afade=t=out:st=29.7:d=0.7,aresample=48000[voice];
