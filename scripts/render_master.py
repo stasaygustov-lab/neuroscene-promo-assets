@@ -35,7 +35,7 @@ for i in range(1,len(clips)):
     elapsed += clips[i][2]-XF
 filt.append(f"[{len(clips)+2}:v]scale=1080:1920[overlay_full]")
 filt.append(f"[{last}][overlay_full]overlay=shortest=1:format=auto,ass=voice_karaoke.ass,format=yuv420p[vout]")
-vi=len(clips); si=vi+1; mi=vi+4
+vi=len(clips); si=vi+1; mi=vi+3
 filt.append(f"[{vi}:a]highpass=f=75,lowpass=f=12500,acompressor=threshold=-18dB:ratio=2.2:attack=15:release=100,volume=1.0,afade=t=in:st=0:d=0.25,afade=t=out:st=30.0:d=0.19[voice]")
 filt.append(f"[{si}:a]volume=0.16,aresample=48000[sfx]")
 filt.append(f"[{mi}:a]volume=0.90,afade=t=in:st=0:d=1.8,afade=t=out:st=33.9:d=1.8[music]")
