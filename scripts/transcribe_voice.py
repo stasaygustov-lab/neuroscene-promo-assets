@@ -30,8 +30,7 @@ def srt_ts(seconds):
     s, ms = divmod(rem, 1000)
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
-all_segments = []
-all_words = []
+all_segments, all_words = [], []
 for seg in segments:
     words = []
     for w in (seg.words or []):
@@ -51,8 +50,7 @@ with open(a.json, "w", encoding="utf-8") as f:
 groups, cur = [], []
 for word in all_words:
     cur.append(word)
-    token = word["word"]
-    if len(cur) >= 5 or re.search(r"[.!?…]$", token):
+    if len(cur) >= 5 or re.search(r"[.!?…]$", word["word"]):
         groups.append(cur)
         cur = []
 if cur:
@@ -63,17 +61,17 @@ ass = [
     "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    "Style: Default,Arial,48,&H00FFFFFF,&H0000E6FF,&HCC07111B,&H6607111B,-1,0,0,0,100,100,1,0,1,3,1,2,70,70,340,1",
+    "Style: Default,Arial,52,&H00FFFFFF,&H0000E6FF,&HDD07111B,&H8807111B,-1,0,0,0,100,100,0,0,1,3.5,2,2,76,76,285,1",
     "", "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
 ]
 srt = []
 for i, group in enumerate(groups, 1):
     start = group[0]["start"]
-    end = max(group[-1]["end"], start + 0.25)
+    end = max(group[-1]["end"], start + .25)
     karaoke, plain = [], []
     for w in group:
-        dur = max(8, round((w["end"] - w["start"]) * 100))
+        dur = max(8, round((w["end"]-w["start"])*100))
         safe = w["word"].replace("{", r"\{").replace("}", r"\}")
         karaoke.append(r"{\k" + str(dur) + "}" + safe)
         plain.append(safe)
