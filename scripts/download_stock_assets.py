@@ -5,7 +5,7 @@ import requests
 # Pexels clips individually marked Free on their public pages.
 ASSETS = [
     {"id":6602733,"file":"stock_glass_refraction.mp4","role":"glass/refraction transition"},
-    {"id":29578843,"file":"stock_digital_tunnel.mp4","role":"digital tunnel / AI visual space"},
+    {"id":36999006,"file":"stock_digital_tunnel.mp4","role":"futuristic geometric digital tunnel for the NeuroScene development passage"},
     {"id":31929817,"file":"stock_particles.mp4","role":"dynamic light particles"},
     {"id":12546743,"file":"stock_light_beams.mp4","role":"3D light-beam motion graphic"},
 ]
