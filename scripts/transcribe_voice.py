@@ -1,7 +1,7 @@
 import argparse
 import json
 import re
-from faster_whisper import WhisperModel  # CPU int8 transcription
+from faster_whisper import WhisperModel
 
 p = argparse.ArgumentParser()
 p.add_argument("--audio", required=True)
@@ -48,24 +48,22 @@ with open(a.json, "w", encoding="utf-8") as f:
     json.dump({"language": info.language, "language_probability": info.language_probability,
                "segments": all_segments}, f, ensure_ascii=False, indent=2)
 
-# Build compact, word-synchronised subtitle cards, max 6 words per event.
-groups = []
-cur = []
+groups, cur = [], []
 for word in all_words:
     cur.append(word)
     token = word["word"]
-    if len(cur) >= 6 or re.search(r"[.!?…]$", token):
+    if len(cur) >= 5 or re.search(r"[.!?…]$", token):
         groups.append(cur)
         cur = []
 if cur:
     groups.append(cur)
 
 ass = [
-    "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080",
+    "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920",
     "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    "Style: Default,Arial,52,&H00FFFFFF,&H0000E6FF,&HCC07111B,&H6607111B,-1,0,0,0,100,100,0,0,1,3,1,2,150,150,132,1",
+    "Style: Default,Arial,48,&H00FFFFFF,&H0000E6FF,&HCC07111B,&H6607111B,-1,0,0,0,100,100,1,0,1,3,1,2,70,70,340,1",
     "", "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
 ]
@@ -73,8 +71,7 @@ srt = []
 for i, group in enumerate(groups, 1):
     start = group[0]["start"]
     end = max(group[-1]["end"], start + 0.25)
-    karaoke = []
-    plain = []
+    karaoke, plain = [], []
     for w in group:
         dur = max(8, round((w["end"] - w["start"]) * 100))
         safe = w["word"].replace("{", r"\{").replace("}", r"\}")
