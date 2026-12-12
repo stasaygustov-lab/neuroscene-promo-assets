@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-liberation python3-pip
-          python3 -m pip install --break-system-packages faster-whisper
+          python3 -m pip install --break-system-packages faster-whisper 'av==14.4.0'
 
       - name: Validate source media
         run: |
